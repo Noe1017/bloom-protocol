@@ -1,6 +1,7 @@
 "use client";
 
 import { WagmiProvider, createConfig, http } from "wagmi";
+import { fallback } from "viem";
 import { mainnet } from "wagmi/chains";
 import { injected } from "@wagmi/connectors";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -13,7 +14,7 @@ const monadTestnet = {
   id: 10143,
   name: "Monad Testnet",
   nativeCurrency: { name: "MON", symbol: "MON", decimals: 18 },
-  rpcUrls: { default: { http: ["https://testnet-rpc.monad.xyz"] } },
+  rpcUrls: { default: { http: ["https://testnet-rpc.monad.xyz", "https://monad-testnet.drpc.org"] } },
   blockExplorers: { default: { name: "MonadScan", url: "https://testnet.monadscan.com" } },
 } as const satisfies Parameters<typeof createConfig>[0]["chains"][number];
 
@@ -25,7 +26,8 @@ const config = createConfig({
   chains: [monadTestnet, mainnet],
   connectors: [injected()],
   transports: {
-    [monadTestnet.id]: http("https://testnet-rpc.monad.xyz"),
+    // 官方 RPC 偶尔 429 限流导致数据短暂缺失，加 DRPC 备用端点自动降级切换
+    [monadTestnet.id]: fallback([http("https://testnet-rpc.monad.xyz"), http("https://monad-testnet.drpc.org")]),
     [mainnet.id]: http(),
   },
 });
