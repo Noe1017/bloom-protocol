@@ -51,7 +51,7 @@ const TIERS = [
 export default function CertificatesPage() {
   const { address, isConnected } = useAccount();
   const config = useConfig();
-  const { writeContractAsync, isPending } = useWriteContract();
+  const { writeContractAsync } = useWriteContract();
   const [mintTier, setMintTier] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<number | null>(null);
@@ -456,7 +456,7 @@ export default function CertificatesPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {TIERS.map((t, idx) => {
+            {TIERS.map((t) => {
               const bal = myBalance(t.id);
               return (
                 <div key={t.id} className="glass p-5 rounded-xl">
