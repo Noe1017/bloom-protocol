@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============ Bloom Design System ============ */
+
+:root {
+  --bg: #050607;
+  --surface: rgba(255, 255, 255, 0.03);
+  --border: rgba(255, 255, 255, 0.07);
+  --brand: #34d399;
+  --brand-dim: rgba(52, 211, 153, 0.12);
+  --ai: #a78bfa;
+  --ai-dim: rgba(167, 139, 250, 0.12);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  color: #f4f4f5;
+  background: var(--bg);
+  font-family: var(--font-geist-sans), -apple-system, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-feature-settings: "ss01", "cv01", "cv03";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 背景光晕 */
+.bg-aurora {
+  background-image:
+    radial-gradient(ellipse 60% 40% at 15% -5%, rgba(52, 211, 153, 0.07), transparent 60%),
+    radial-gradient(ellipse 50% 35% at 90% 10%, rgba(167, 139, 250, 0.06), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 50% 110%, rgba(16, 185, 129, 0.05), transparent 65%);
+}
+
+/* 细网格纹理 */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 75%);
+}
+
+@layer components {
+  /* 玻璃卡片 */
+  .glass {
+    @apply bg-white/[0.03] border border-white/[0.07] backdrop-blur-xl rounded-2xl;
+  }
+  .glass-hover {
+    @apply transition-all duration-300 hover:bg-white/[0.05] hover:border-white/[0.14] hover:-translate-y-0.5;
+  }
+
+  /* 渐变文字 */
+  .text-gradient-brand {
+    @apply bg-gradient-to-r from-emerald-300 via-teal-200 to-emerald-400 bg-clip-text text-transparent;
+  }
+  .text-gradient-ai {
+    @apply bg-gradient-to-r from-violet-300 via-purple-200 to-violet-400 bg-clip-text text-transparent;
+  }
+
+  /* 数字专用 */
+  .num {
+    font-family: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  /* 展示字体（得意黑）——用于中文大标题 */
+  .font-display {
+    font-family: var(--font-smiley), var(--font-geist-sans), -apple-system,
+      "PingFang SC", "Microsoft YaHei", sans-serif;
+    letter-spacing: 0.01em;
+  }
+
+  /* 主按钮 */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold
+      bg-gradient-to-r from-emerald-500 to-teal-500 text-emerald-950
+      shadow-[0_0_24px_-4px_rgba(52,211,153,0.45)]
+      hover:shadow-[0_0_32px_-2px_rgba(52,211,153,0.6)]
+      hover:brightness-110 active:scale-[0.98]
+      transition-all duration-200 disabled:opacity-40 disabled:pointer-events-none;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold
+      bg-white/[0.04] border border-white/[0.09] text-zinc-200
+      hover:bg-white/[0.08] hover:border-white/[0.16]
+      active:scale-[0.98] transition-all duration-200;
+  }
+
+  /* 章节标签 */
+  .section-label {
+    @apply inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em]
+      text-emerald-300/80 bg-emerald-400/[0.07] border border-emerald-400/[0.15]
+      rounded-full px-3 py-1;
+  }
+
+  /* 输入框 */
+  .input {
+    @apply w-full bg-black/30 border border-white/[0.09] rounded-xl px-4 py-3 text-sm
+      placeholder:text-zinc-600 focus:outline-none focus:border-emerald-400/60 focus:ring-2 focus:ring-emerald-400/10
+      transition-all duration-200;
+  }
+}
+
+@layer utilities {
+  .glow-brand {
+    box-shadow: 0 0 40px -8px rgba(52, 211, 153, 0.35);
+  }
+  .glow-ai {
+    box-shadow: 0 0 40px -8px rgba(167, 139, 250, 0.35);
+  }
+  .gradient-border {
+    position: relative;
+    background-clip: padding-box;
+  }
+  .gradient-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      rgba(52, 211, 153, 0.5),
+      rgba(255, 255, 255, 0.06) 40%,
+      rgba(167, 139, 250, 0.4)
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+/* 入场动画 */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-up {
+  animation: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-delay-1 {
+  animation-delay: 0.1s;
+}
+.animate-delay-2 {
+  animation-delay: 0.2s;
+}
+.animate-delay-3 {
+  animation-delay: 0.3s;
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
