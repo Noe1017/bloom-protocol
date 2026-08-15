@@ -55,6 +55,8 @@
 | `Treasury.sol` | 接收 MON 捐赠，铸造 BLM，拨付资金。 |
 | `ProposalManager.sol` | 创建、投票、执行提案，生成里程碑池。 |
 | `MilestonePool.sol` | 分阶段资金拨付，社区验收后释放。 |
+| `BloomCertificate.sol` | 花信治理权 NFT，捐赠奖励 + 可购买，持有提升投票权重。 |
+| `BloomAward.sol` | 金葵终极荣誉 NFT（不售卖，仅授予卓越贡献者，限量 24）。 |
 
 ---
 
@@ -91,6 +93,8 @@ bloom-protocol/
 │   ├── page.tsx        # 国库首页
 │   ├── explore/        # 提案广场
 │   ├── proposal/[id]/  # 提案详情 + 投票
+│   ├── certificates/   # 花信 / 金葵 NFT 铸造与持有
+│   ├── dashboard/      # 社区仪表盘
 │   └── tracker/        # 资金追踪
 ├── components/         # React 组件
 ├── lib/                # wagmi 配置, 合约 ABI
@@ -118,6 +122,7 @@ bloom-protocol/
 网络:     Monad 测试网
 Chain ID: 10143
 RPC:      https://testnet-rpc.monad.xyz
+备用 RPC: https://monad-testnet.drpc.org
 浏览器:   https://testnet.monadscan.com
 EVM:      prague (Osaka fork)
 ```
@@ -130,7 +135,9 @@ EVM:      prague (Osaka fork)
 |------|------|
 | BloomToken | `0xf47813E5C56F233C878765c1aFc8BdFA444E3B69` |
 | Treasury | `0x076A41451B988d7d2ab64C7624CC5dB3901d365C` |
-| ProposalManager | `0x90c10527b0FF9A713E088c32C91F8EE4B2A9519c` |
+| ProposalManager | `0x90bbc1e6ff69462257453ee58d02e607db699032` |
+| BloomCertificate | `0x80903118dc5d2a56907a69904e1414b4f225fbb1` |
+| BloomAward | `0xa9334cbbc2ceed93a0cdc46f0839a7e31bbeaf13` |
 
 ---
 
