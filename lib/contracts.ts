@@ -2,6 +2,8 @@ import BloomTokenABI from "./contracts/BloomToken.json";
 import TreasuryABI from "./contracts/Treasury.json";
 import ProposalManagerABI from "./contracts/ProposalManager.json";
 import MilestonePoolABI from "./contracts/MilestonePool.json";
+import BloomCertificateABI from "./contracts/BloomCertificate.json";
+import BloomAwardABI from "./contracts/BloomAward.json";
 
 // Monad Testnet deployment addresses (chain-10143)
 export const CONTRACTS = {
@@ -14,9 +16,18 @@ export const CONTRACTS = {
     abi: TreasuryABI.abi,
   },
   proposalManager: {
-    address: "0x90c10527b0FF9A713E088c32C91F8EE4B2A9519c" as `0x${string}`,
+    address: "0x90bbc1e6ff69462257453ee58d02e607db699032" as `0x${string}`,
     abi: ProposalManagerABI.abi,
+  },
+  bloomCertificate: {
+    address: "0x80903118dc5d2a56907a69904e1414b4f225fbb1" as `0x${string}`,
+    abi: BloomCertificateABI.abi,
+  },
+  // 金葵：终极荣誉 NFT（不售卖，仅授予卓越贡献者，限量 24）
+  bloomAward: {
+    address: "0xa9334cbbc2ceed93a0cdc46f0839a7e31bbeaf13" as `0x${string}`,
+    abi: BloomAwardABI.abi,
   },
 };
 
-export { BloomTokenABI, TreasuryABI, ProposalManagerABI, MilestonePoolABI };
+export { BloomTokenABI, TreasuryABI, ProposalManagerABI, MilestonePoolABI, BloomCertificateABI, BloomAwardABI };

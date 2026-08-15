@@ -5,6 +5,7 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 import "./BloomToken.sol";
 import "./Treasury.sol";
 import "./MilestonePool.sol";
+import "./BloomCertificate.sol";
 
 /// @title ProposalManager
 /// @notice Manages the lifecycle of Bloom proposals: creation, voting, and execution.
@@ -12,6 +13,7 @@ import "./MilestonePool.sol";
 contract ProposalManager is Ownable {
     BloomToken public bloomToken;
     Treasury public treasury;
+    BloomCertificate public bloomCertificate;
 
     uint256 public proposalCount;
     uint256 public votingPeriod = 7 days;
@@ -62,11 +64,17 @@ contract ProposalManager is Ownable {
         _;
     }
 
-    constructor(address _bloomToken, address payable _treasury) Ownable(msg.sender) {
+    constructor(
+        address _bloomToken,
+        address payable _treasury,
+        address _bloomCertificate
+    ) Ownable(msg.sender) {
         require(_bloomToken != address(0), "Invalid token");
         require(_treasury != address(0), "Invalid treasury");
+        require(_bloomCertificate != address(0), "Invalid certificate");
         bloomToken = BloomToken(_bloomToken);
         treasury = Treasury(_treasury);
+        bloomCertificate = BloomCertificate(_bloomCertificate);
     }
 
     /// @notice Create a new funding proposal.
@@ -123,11 +131,11 @@ contract ProposalManager is Ownable {
         return id;
     }
 
-    /// @notice Vote on a proposal. Voting weight = BLM balance.
+    /// @notice Vote on a proposal. Voting weight = BLM balance + 善意凭证治理权重.
     function vote(uint256 _proposalId, bool _support) external onlyDuringVoting(_proposalId) {
         require(!hasVoted[_proposalId][msg.sender], "Already voted");
 
-        uint256 weight = bloomToken.balanceOf(msg.sender);
+        uint256 weight = bloomToken.balanceOf(msg.sender) + bloomCertificate.votingPowerOf(msg.sender);
         require(weight > 0, "No voting power");
 
         hasVoted[_proposalId][msg.sender] = true;

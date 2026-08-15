@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import { ArrowUpRight } from "lucide-react";
 import { Web3Provider } from "@/lib/web3-provider";
 import { Header } from "@/components/layout/header";
+import { AgentWidget } from "@/components/agent/agent-widget";
+import { CursorTrail } from "@/components/effects/cursor-trail";
 import { CONTRACTS } from "@/lib/contracts";
 import "./globals.css";
 
@@ -22,10 +24,13 @@ const smileySans = localFont({
   weight: "400 900",
 });
 
+// 注意：favicon 不再在全局 metadata 中指定，
+// 而是由各路由段的 icon.svg 文件约定提供（app/icon.svg 为根，
+// app/explore/icon.svg 等为各功能页专属），浏览器标签图标随页面切换同步。
 export const metadata: Metadata = {
   title: "Bloom Protocol · 链上公益协议",
   description:
-    "社区决策 · 代码执行 · AI 护航 · 链上记录 — 由 DAO 治理、Monad 保障的链上公益协议。",
+    "在 Monad，看见 Crypto 的力量。因为看见，所以发生。— 社区决策 · 代码执行 · AI 护航 · 链上记录，由 DAO 治理、Monad 保障的链上公益协议。",
 };
 
 function shortAddr(addr: string) {
@@ -39,12 +44,12 @@ function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-sm font-bold text-emerald-950">
-                B
-              </span>
+              <img src="/logo/bloom-logo.svg" alt="Bloom Protocol" width={28} height={28} className="w-7 h-7 rounded-lg select-none" />
               <span className="font-semibold tracking-tight">Bloom Protocol</span>
             </div>
             <p className="text-xs text-zinc-500 leading-relaxed">
+              在 Monad，看见 Crypto 的力量。因为看见，所以发生。
+              <br />
               社区决策 · 代码执行 · AI 护航 · 链上记录
               <br />
               Monad Testnet · Chain ID 10143
@@ -77,7 +82,7 @@ function Footer() {
               </li>
               <li>
                 <a
-                  href="https://testnet.monadexplorer.com/address/0x90c10527b0FF9A713E088c32C91F8EE4B2A9519c"
+                  href="https://testnet.monadexplorer.com/address/0x90bbc1e6ff69462257453ee58d02e607db699032"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-emerald-300 transition-colors"
@@ -122,11 +127,16 @@ export default function RootLayout({
       >
         <div className="fixed inset-0 bg-aurora pointer-events-none" />
         <div className="fixed inset-0 bg-grid pointer-events-none" />
+        {/* 光标彗星扫尾特效（全局，跟随鼠标移动撒光点粒子） */}
+        <CursorTrail />
         <div className="relative">
           <Web3Provider>
             <Header />
-            <main className="min-h-[70vh]">{children}</main>
+            {/* 移动端底部导航留白 */}
+            <main className="min-h-[70vh] pb-20 sm:pb-0">{children}</main>
             <Footer />
+            {/* 小葵 —— 左下角 AI 助手浮窗（全局） */}
+            <AgentWidget />
           </Web3Provider>
         </div>
       </body>

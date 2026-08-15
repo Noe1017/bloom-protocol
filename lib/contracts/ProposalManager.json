@@ -11,6 +11,11 @@
           "internalType": "address payable",
           "name": "_treasury",
           "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "_bloomCertificate",
+          "type": "address"
         }
       ],
       "stateMutability": "nonpayable",
@@ -207,6 +212,19 @@
       ],
       "name": "Voted",
       "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "bloomCertificate",
+      "outputs": [
+        {
+          "internalType": "contract BloomCertificate",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
     },
     {
       "inputs": [],

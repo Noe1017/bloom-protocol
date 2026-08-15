@@ -161,6 +161,103 @@ body {
   animation-delay: 0.3s;
 }
 
+/* AI 审计结论盖章 */
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(2.4) rotate(-12deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-4deg);
+  }
+  75% {
+    transform: scale(1.06) rotate(-2.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-3deg);
+  }
+}
+.animate-stamp-in {
+  animation: stamp-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 低分红色警示脉冲 */
+@keyframes score-alert {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(248, 113, 113, 0);
+  }
+  30% {
+    box-shadow: 0 0 32px -2px rgba(248, 113, 113, 0.55);
+  }
+  60% {
+    box-shadow: 0 0 48px -2px rgba(248, 113, 113, 0.35);
+  }
+}
+.animate-score-alert {
+  animation: score-alert 1.6s ease-in-out 2;
+}
+
+/* 柔和呼吸（用于重点徽章引导视线） */
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+.animate-pulse-soft {
+  animation: pulse-soft 2.2s ease-in-out infinite;
+}
+
+/* 花朵绽放：缩放 + 旋转入场 */
+@keyframes bloom {
+  0% {
+    transform: scale(0.3) rotate(0deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.12) rotate(-6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-12deg);
+    opacity: 0.9;
+  }
+}
+.animate-bloom {
+  animation: bloom 1.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both;
+}
+.animate-bloom.animate-delay-2 {
+  animation-delay: 0.6s;
+}
+
+/* 镜像版：结束于正角度（右侧花） */
+@keyframes bloom-right {
+  0% {
+    transform: scale(0.3) rotate(0deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.12) rotate(6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(10deg);
+    opacity: 0.9;
+  }
+}
+.animate-bloom-right {
+  animation: bloom-right 1.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both;
+}
+.animate-bloom-right.animate-delay-2 {
+  animation-delay: 0.6s;
+}
+
 /* 滚动条 */
 ::-webkit-scrollbar {
   width: 8px;

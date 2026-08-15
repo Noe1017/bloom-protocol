@@ -4,22 +4,25 @@ import Link from "next/link";
 import { useState } from "react";
 import { useAccount, useReadContract, useWriteContract, useConfig } from "wagmi";
 import { formatEther, parseEther } from "viem";
-import { Scale, Bot, ShieldCheck, ArrowRight } from "lucide-react";
+import { Scale, Bot, ShieldCheck, ArrowRight, Loader2, CheckCircle2 } from "lucide-react";
 import { CONTRACTS } from "@/lib/contracts";
 import { waitForTransactionReceipt } from "wagmi/actions";
+import AnimatedNumber from "@/components/animated-number";
 
 export default function TreasuryPage() {
   const { isConnected } = useAccount();
   const config = useConfig();
   const [donateAmount, setDonateAmount] = useState("");
+  const [donateError, setDonateError] = useState<string | null>(null);
+  const [donateSuccess, setDonateSuccess] = useState(false);
 
-  const { data: balance } = useReadContract({
+  const { data: balance, refetch: refetchBalance } = useReadContract({
     address: CONTRACTS.treasury.address,
     abi: CONTRACTS.treasury.abi,
     functionName: "getBalance",
   });
 
-  const { data: totalDonated } = useReadContract({
+  const { data: totalDonated, refetch: refetchTotal } = useReadContract({
     address: CONTRACTS.treasury.address,
     abi: CONTRACTS.treasury.abi,
     functionName: "totalDonated",
@@ -29,6 +32,8 @@ export default function TreasuryPage() {
 
   const handleDonate = async () => {
     if (!donateAmount) return;
+    setDonateError(null);
+    setDonateSuccess(false);
     try {
       const tx = await writeContractAsync({
         address: CONTRACTS.treasury.address,
@@ -38,25 +43,51 @@ export default function TreasuryPage() {
       });
       await waitForTransactionReceipt(config, { hash: tx });
       setDonateAmount("");
+      setDonateSuccess(true);
+      // 刷新统计数字（滚动动画会从旧值滚到新值）
+      refetchBalance();
+      refetchTotal();
+      setTimeout(() => setDonateSuccess(false), 4000);
     } catch (e) {
-      console.error(e);
+      const msg = (e as { shortMessage?: string }).shortMessage ?? "交易失败";
+      setDonateError(
+        msg.toLowerCase().includes("rejected")
+          ? "已在钱包中取消"
+          : `交易失败：${msg}`
+      );
     }
   };
 
   return (
     <div className="max-w-6xl mx-auto px-4 pt-20 pb-8">
       {/* ===== Hero ===== */}
-      <div className="text-center mb-20 animate-fade-up">
+      <div className="relative text-center mb-20 animate-fade-up">
+        {/* 向日葵（几何版） */}
+        <span
+          aria-hidden
+          className="absolute right-[6%] lg:right-[12%] -top-10 block sm:block select-none"
+        >
+          <img src="/logo/flower-sunflower.svg" alt="" width={120} height={120} className="w-20 sm:w-24 lg:w-28 animate-bloom-right animate-delay-2 opacity-90" />
+        </span>
         <div className="mb-6">
           <span className="section-label">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             Monad 上的链上公益协议
           </span>
         </div>
-        <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.12] mb-6">
+        <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.12] mb-8">
           让善意
           <span className="block text-gradient-brand">生根发芽</span>
         </h1>
+        {/* 口号 Slogan */}
+        <div className="inline-flex flex-col items-center gap-1.5 mb-10 px-7 py-4 rounded-2xl border border-emerald-400/[0.18] bg-emerald-400/[0.05] backdrop-blur-sm animate-fade-up animate-delay-1">
+          <span className="text-sm sm:text-base text-emerald-100/80 tracking-[0.08em]">
+            在 Monad，看见 Crypto 的力量
+          </span>
+          <span className="font-display text-2xl sm:text-3xl font-bold text-gradient-brand leading-snug">
+            因为看见，所以发生
+          </span>
+        </div>
         <p className="text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed mb-10">
           每一份善意都是一颗种子，我们保证它落在泥土里。
           <br />
@@ -80,7 +111,11 @@ export default function TreasuryPage() {
             国库余额
           </div>
           <div className="num text-4xl font-semibold text-gradient-brand mb-1">
-            {balance != null ? Number(formatEther(balance as bigint)).toFixed(2) : "—"}
+            {balance != null ? (
+              <AnimatedNumber value={Number(formatEther(balance as bigint))} />
+            ) : (
+              "—"
+            )}
           </div>
           <div className="text-xs text-zinc-500">MON · 实时链上数据</div>
         </div>
@@ -89,7 +124,11 @@ export default function TreasuryPage() {
             累计捐赠
           </div>
           <div className="num text-4xl font-semibold text-gradient-brand mb-1">
-            {totalDonated != null ? Number(formatEther(totalDonated as bigint)).toFixed(2) : "—"}
+            {totalDonated != null ? (
+              <AnimatedNumber value={Number(formatEther(totalDonated as bigint))} />
+            ) : (
+              "—"
+            )}
           </div>
           <div className="text-xs text-zinc-500">MON · 自协议上线以来</div>
         </div>
@@ -135,9 +174,27 @@ export default function TreasuryPage() {
             disabled={!isConnected || !donateAmount || isPending}
             className="btn-primary shrink-0"
           >
-            {isPending ? "交易确认中…" : "捐赠"}
+            {isPending ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.2} />
+                交易确认中…
+              </>
+            ) : (
+              "捐赠"
+            )}
           </button>
         </div>
+        {donateSuccess && (
+          <div className="mt-4 flex items-center gap-2 text-sm text-emerald-300 bg-emerald-400/[0.08] border border-emerald-400/[0.2] rounded-lg px-3 py-2 animate-fade-up">
+            <CheckCircle2 className="w-4 h-4" strokeWidth={2.2} />
+            捐赠成功 · BLM 已铸入你的钱包 · 统计已更新
+          </div>
+        )}
+        {donateError && (
+          <div className="mt-4 text-sm text-red-400 bg-red-400/[0.08] border border-red-400/[0.2] rounded-lg px-3 py-2 animate-fade-up">
+            {donateError}
+          </div>
+        )}
         {!isConnected && (
           <p className="text-xs text-zinc-600 mt-3">连接钱包后即可捐赠</p>
         )}

@@ -13,10 +13,16 @@ describe("Bloom Protocol", function () {
     // Deploy Treasury
     const treasury = await hre.viem.deployContract("Treasury", [bloomToken.address]);
 
-    // Deploy ProposalManager
+    // Deploy BloomCertificate (善意凭证 NFT)
+    const bloomCertificate = await hre.viem.deployContract("BloomCertificate", [
+      treasury.address,
+    ]);
+
+    // Deploy ProposalManager (bloomToken, treasury, bloomCertificate)
     const proposalManager = await hre.viem.deployContract("ProposalManager", [
       bloomToken.address,
       treasury.address,
+      bloomCertificate.address,
     ]);
 
     // Transfer ownership: BloomToken owner → Treasury (so Treasury can mint)
@@ -25,7 +31,7 @@ describe("Bloom Protocol", function () {
     // Set ProposalManager in Treasury
     await treasury.write.setProposalManager([proposalManager.address]);
 
-    return { bloomToken, treasury, proposalManager, deployer, donor1, donor2, proposer };
+    return { bloomToken, treasury, bloomCertificate, proposalManager, deployer, donor1, donor2, proposer };
   }
 
   // ===== BloomToken =====
@@ -156,6 +162,80 @@ describe("Bloom Protocol", function () {
           { account: proposer.account }
         )
       ).to.be.rejectedWith("Milestones must sum to amount");
+    });
+  });
+
+  // ===== BloomCertificate (善意凭证 NFT) =====
+  describe("BloomCertificate", function () {
+    it("should mint Seed tier and forward MON to treasury", async function () {
+      const { bloomCertificate, treasury, donor1 } = await loadFixture(deployFixture);
+
+      const price = 5n * 10n ** 16n; // 0.05 MON
+      await bloomCertificate.write.mint([1n], {
+        value: price,
+        account: donor1.account,
+      });
+
+      expect(await bloomCertificate.read.balanceOf([donor1.account.address, 1n])).to.equal(1n);
+      expect(await bloomCertificate.read.totalRaised()).to.equal(price);
+      // 资金进入国库
+      expect(await treasury.read.getBalance()).to.equal(price);
+    });
+
+    it("should compute voting power from held certificates", async function () {
+      const { bloomCertificate, donor1 } = await loadFixture(deployFixture);
+
+      await bloomCertificate.write.mint([2n], {
+        value: 5n * 10n ** 17n, // 0.5 MON
+        account: donor1.account,
+      });
+
+      // Sprout = 2,500 BLM weight
+      expect(
+        await bloomCertificate.read.votingPowerOf([donor1.account.address])
+      ).to.equal(2500n * 10n ** 18n);
+    });
+
+    it("should reject mint when sold out or underpaid", async function () {
+      const { bloomCertificate, donor1 } = await loadFixture(deployFixture);
+
+      await expect(
+        bloomCertificate.write.mint([1n], {
+          value: 1n * 10n ** 16n, // 0.01 MON
+          account: donor1.account,
+        })
+      ).to.be.rejectedWith("Insufficient payment");
+
+      await expect(
+        bloomCertificate.write.mint([99n], {
+          value: 1n * 10n ** 18n,
+          account: donor1.account,
+        })
+      ).to.be.rejectedWith("Invalid tier");
+    });
+
+    it("should let certificate vote with combined BLM + NFT weight", async function () {
+      const { proposalManager, bloomCertificate, treasury, donor1, proposer } =
+        await loadFixture(deployFixture);
+
+      // donor1 捐 1 MON → 100 BLM
+      await treasury.write.deposit({ value: 1n * 10n ** 18n, account: donor1.account });
+      // donor1 购种子凭证 → +500 BLM 权重
+      await bloomCertificate.write.mint([1n], {
+        value: 5n * 10n ** 16n, // 0.05 MON
+        account: donor1.account,
+      });
+
+      await proposalManager.write.create(
+        ["Test", "Desc", 5n * 10n ** 18n, "0x0000000000000000000000000000000000000001", ["Phase 1"], [5n * 10n ** 18n]],
+        { account: proposer.account }
+      );
+
+      await proposalManager.write.vote([1n, true], { account: donor1.account });
+
+      const proposal = await proposalManager.read.getProposal([1n]);
+      // 100 BLM + 500 BLM(NFT) = 600 BLM 权重
+      expect(proposal.votesFor).to.equal(600n * 10n ** 18n);
     });
   });
 

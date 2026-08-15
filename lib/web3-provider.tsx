@@ -18,6 +18,10 @@ const monadTestnet = {
 } as const satisfies Parameters<typeof createConfig>[0]["chains"][number];
 
 const config = createConfig({
+  // 关键：ssr: true 让 wagmi 延迟到挂载后（useEffect）才从 localStorage 恢复钱包连接。
+  // 默认 ssr: false 会在模块初始化时同步恢复连接状态，导致已连接钱包的浏览器刷新页面时
+  // 客户端首帧渲染"已连接"UI，与服务端渲染的"连接钱包"按钮不一致 → React hydration 报错。
+  ssr: true,
   chains: [monadTestnet, mainnet],
   connectors: [injected()],
   transports: {
